@@ -35,7 +35,20 @@ class ExpenseCreate(BaseModel):
 
 @app.post("/expenses",status_code=201)
 
+def Expenses_fxn(expenses: ExpenseCreate):
+    expense_date = expenses.expense_date or date.today().isoformat()
 
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO expenses (title, amount, category,expense_date) VALUES (?, ?,?, ?)",
+        (expenses.title, expenses.amount, expenses.category,expense_date),
+    )
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+
+    return {"id": new_id, "message": "Expense added"}
 
 
 

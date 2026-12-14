@@ -1,20 +1,25 @@
 import sqlite3
 from fastapi import FastAPI
-from pydantic import BaseModel,Field
+from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import date
 
-app=FastAPI()
+# Create the FastAPI application instance
+app = FastAPI()
+
 
 def get_connection():
-    conn=sqlite3.connect("expenses.db")
-    conn.row_factory=sqlite3.Row
+    # Open (or create) the local SQLite database file
+    conn = sqlite3.connect("expenses.db")
+    # Return rows as dict-like objects (accessible by column name, e.g. row["amount"])
+    conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db():
-    conn=get_connection()
-    cur=conn.cursor()
+    conn = get_connection()
+    cur = conn.cursor()
+    # Create the expenses table once on startup if it doesn't exist yet
     cur.execute('''
             CREATE TABLE IF NOT EXISTS expenses(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,39 +27,43 @@ def init_db():
             amount REAL NOT NULL,
             category TEXT NOT NULL,
             expense_date TEXT NOT NULL)
-        ''')    
-    conn.commit()
+        ''')
+    conn.commit()  # Save changes to the database file
     conn.close()
+
+
+# Run table initialization when the server starts
 init_db()
 
+
+# Pydantic model: automatically validates incoming JSON for POST /expenses
 class ExpenseCreate(BaseModel):
-    title: str = Field(min_length=1,max_length=100)
-    amount: float = Field(gt=0) #gt=greater than
-    category: str = Field(min_length=1,max_length=50)
-    expense_date: Optional[str] = None
+    title: str = Field(min_length=1, max_length=100)     # Rejects empty titles
+    amount: float = Field(gt=0)                          # gt=0 rejects 0 or negative amounts
+    category: str = Field(min_length=1, max_length=50)
+    expense_date: Optional[str] = None                   # Optional; defaults to today if omitted
 
-@app.post("/expenses",status_code=201)
 
+# 201 = HTTP status code for "Created"
+@app.post("/expenses", status_code=201)
 def Expenses_fxn(expenses: ExpenseCreate):
+    # Use the provided date, or fall back to today's date in YYYY-MM-DD format
     expense_date = expenses.expense_date or date.today().isoformat()
 
     conn = get_connection()
     cur = conn.cursor()
+    # Use '?' placeholders instead of f-strings to prevent SQL injection
     cur.execute(
-        "INSERT INTO expenses (title, amount, category,expense_date) VALUES (?, ?,?, ?)",
-        (expenses.title, expenses.amount, expenses.category,expense_date),
+        "INSERT INTO expenses (title, amount, category, expense_date) VALUES (?, ?, ?, ?)",
+        (expenses.title, expenses.amount, expenses.category, expense_date),
     )
     conn.commit()
-    new_id = cur.lastrowid
+    new_id = cur.lastrowid  # Auto-generated ID of the row we just inserted
     conn.close()
 
     return {"id": new_id, "message": "Expense added"}
 
 
-
-
-
-
 @app.get("/")
 async def root():
-    return {"message":"Hello World"}
+    return {"message": "Hello World"}

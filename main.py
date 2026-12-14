@@ -1,5 +1,5 @@
 import sqlite3
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import date
@@ -62,6 +62,23 @@ def Expenses_fxn(expenses: ExpenseCreate):
     conn.close()
 
     return {"id": new_id, "message": "Expense added"}
+
+# GET endpoint to fetch all saved expenses and calculate the total spent
+@app.get("/expenses")
+def list_expenses():
+    conn = get_connection()
+    cur = conn.cursor()
+    # Fetch all rows, showing the newest date (and newest ID) first
+    cur.execute("SELECT * FROM expenses ORDER BY expense_date DESC, id DESC")
+    rows = cur.fetchall()  # Grab all matching rows from the query
+    conn.close()           # No commit() needed because SELECT only reads data
+
+    # Convert each sqlite3.Row into a normal Python dict so FastAPI can return JSON
+    expenses = [dict(row) for row in rows]
+    # Add up the "amount" from every expense dictionary (returns 0 if list is empty)
+    total = sum(item["amount"] for item in expenses)
+
+    return {"total_spent": total, "count": len(expenses), "expenses": expenses}
 
 
 @app.get("/")

@@ -80,6 +80,26 @@ def list_expenses():
 
     return {"total_spent": total, "count": len(expenses), "expenses": expenses}
 
+# DELETE endpoint to remove a single expense by its ID from the URL
+@app.delete("/expenses/{expense_id}")
+def delete_expense(expense_id: int):
+    conn = get_connection()
+    cur = conn.cursor()
+    # Delete the matching row; (expense_id,) needs a trailing comma to be a 1-item tuple
+    cur.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+    conn.commit()  # Save the deletion to expenses.db
+
+    # rowcount tells us how many rows were deleted (0 means that ID didn't exist)
+    if cur.rowcount == 0:
+        conn.close()
+        # Return a 404 Not Found error instead of pretending it succeeded
+        raise HTTPException(status_code=404, detail="Expense not found")
+    else:
+        conn.close()
+        return {"message": f"Expense {expense_id} deleted"}
+
+
+
 
 @app.get("/")
 async def root():

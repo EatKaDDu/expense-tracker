@@ -65,11 +65,14 @@ def Expenses_fxn(expenses: ExpenseCreate):
 
 # GET endpoint to fetch all saved expenses and calculate the total spent
 @app.get("/expenses")
-def list_expenses():
+def list_expenses(category:Optional[str]=None):
     conn = get_connection()
     cur = conn.cursor()
+    if category:
+        cur.execute("SELECT * FROM expenses WHERE LOWER(category)=LOWER(?) ORDER BY expense_date DESC, id DESC",(category,))
     # Fetch all rows, showing the newest date (and newest ID) first
-    cur.execute("SELECT * FROM expenses ORDER BY expense_date DESC, id DESC")
+    else :
+        cur.execute("SELECT * FROM expenses ORDER BY expense_date DESC, id DESC")
     rows = cur.fetchall()  # Grab all matching rows from the query
     conn.close()           # No commit() needed because SELECT only reads data
 
@@ -98,6 +101,16 @@ def delete_expense(expense_id: int):
         conn.close()
         return {"message": f"Expense {expense_id} deleted"}
 
+@app.get("/summary")
+def get_summary():
+    conn=get_connection()
+    cur=conn.cursor()
+    cur.execute("SELECT  category,SUM(amount) AS total,COUNT(*) AS count FROM expenses GROUP BY category ORDER BY total DESC ")
+    rows=cur.fetchall()
+    conn.close()
+    breakdown=[dict(row) for row in rows]
+    grand_total=sum(item["total"] for item in breakdown)
+    return {"grand_total": grand_total, "by_category": breakdown}
 
 
 

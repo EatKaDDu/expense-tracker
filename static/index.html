@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Tracker</title>
+</head>
+<body>
+    <main class="container">
+        <h1>Personal Expense Tracker</h1>
+        <form id="expense-form">
+            <input type="text" placeholder="Title (e.g Canteen)" id="title" required>
+            <input type="number" placeholder="Amount" id="amount" step="0.01" required>
+            <select id="category">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Books">Books</option>
+                <option value="Other">Other</option>
+            </select>
+            <input type="date" id="expense_date">
+            <button type="submit">Add Expense</button>
+        </form>
+        <h3 id="total-spent">Total Spent: ₹0</h3>
+        <select id="filter-category">
+            <option value="">All Categories</option>
+             <option value="Food">Food</option>
+             <option value="Travel">Travel</option>
+             <option value="Books">Books</option>
+             <option value="Other">Other</option>
+        </select>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="expense-table-body"></tbody>
+        </table>
+    </main>
+    
+    
+    
+</body>
+</html>

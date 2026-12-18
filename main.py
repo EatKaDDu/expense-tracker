@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import date
+from fastapi.responses import FileResponse
 
 # Create the FastAPI application instance
 app = FastAPI()
@@ -116,4 +117,4 @@ def get_summary():
 
 @app.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return FileResponse("static/index.html")
